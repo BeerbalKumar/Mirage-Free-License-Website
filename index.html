@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Eventiva description contents" />
+    <title>Mirage - The Music's Playground</title>
+    <link
+      rel="shortcut icon"
+      type="images/png"
+      href="assets/images/global/favicon.ico"
+    />
+
+    <!-- Google fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,600;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;600&family=Poppins:wght@400;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="assets/css/animate.css" />
+    <link rel="stylesheet" href="assets/css/magnific-popup.css" />
+    <link rel="stylesheet" href="assets/css/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="assets/css/odometer.css" />
+    <link rel="stylesheet" href="assets/css/leaflet.css" />
+    <link rel="stylesheet" href="assets/css/leaflet-routing-machine.css" />
+    <link rel="stylesheet" href="assets/css/index.css" />
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+      integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@400..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap");
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap");
+
+      .pack-container {
+        position: relative;
+        width: 200px;
+        height: 350px;
+        perspective: 1000px;
+        margin: auto;
+        /* overflow: hidden; */
+      }
+
+      .pack {
+        width: 100%;
+        height: 100%;
+        background-image: url("./assets/images/miragePack-removebg-preview1.png");
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+        position: relative;
+        cursor: pointer;
+        opacity: 0; /* Hide pack initially */
+        transition: transform 0.15s ease, opacity 0.5s ease;
+        will-change: transform, opacity;
+      }
+
+      .pack.opening {
+        animation: packEmerge 0.5s ease-out 0.3s forwards;
+      }
+
+      .burst-effect {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0px;
+        height: 0px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(135, 206, 235, 0.6) 50%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 2;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        /* border: 1px solid red; */
+      }
+
+      .burst-effect.active {
+        animation: burst 0.8s ease-out forwards;
+      }
+
+      .particles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .particle {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.05);
+        animation: drift 15s linear infinite;
+        will-change: transform, opacity;
+      }
+
+      .burst-particle {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 5px;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 2;
+        opacity: 0;
+        transform: translate(-50%, -50%);
+      }
+
+      .burst-particle.active {
+        animation: burstSparkle 0.8s ease-out forwards;
+      }
+
+      .burst-particle:nth-child(2) {
+        background: rgba(135, 206, 235, 0.8);
+      }
+
+      .burst-particle:nth-child(4) {
+        background: rgba(135, 206, 235, 0.8);
+      }
+
+      .burst-particle:nth-child(6) {
+        background: rgba(135, 206, 235, 0.8);
+      }
+
+      .glass-card {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        background: rgba(20, 12, 32, 0.55);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        padding: 24px;
+        max-width: 560px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        color: #fff;
+        text-align: center;
+        opacity: 0;
+        transition: transform 0.35s ease, opacity 0.35s ease;
+        z-index: 10;
+      }
+
+      .glass-card.show {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+
+      .close-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 32px;
+        height: 32px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease, transform 0.2s ease;
+      }
+
+      .close-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.1);
+      }
+
+      .close-btn svg {
+        width: 20px;
+        height: 20px;
+        fill: #fff;
+      }
+
+      .glass-card h2 {
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.6;
+        margin: 0 0 16px;
+      }
+
+      .glass-card p {
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 1.6;
+        margin: 8px 0;
+      }
+
+      .glass-card strong {
+        font-weight: 600;
+      }
+
+      .email-input {
+        width: 100%;
+        padding: 12px 16px;
+        margin: 16px 0;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        color: #fff;
+        font-size: 16px;
+        font-family: "Inter", sans-serif;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+        box-sizing: border-box;
+      }
+
+      .email-input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+        font-weight: 400;
+      }
+
+      .email-input:focus {
+        outline: none;
+        border-color: rgba(135, 206, 235, 0.5);
+        transform: scale(1.02);
+      }
+
+      .email-input:hover {
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+
+      .join-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #7b2eff, #a85eff);
+        border: none;
+        border-radius: 8px;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(123, 46, 255, 0.3);
+        transition: background 0.2s ease, transform 0.2s ease,
+          box-shadow 0.2s ease;
+        box-sizing: border-box;
+      }
+
+      .join-btn:hover {
+        background: linear-gradient(135deg, #6826d1, #9548e6);
+        transform: scale(1.05);
+        box-shadow: 0 6px 16px rgba(123, 46, 255, 0.4);
+      }
+
+      @keyframes wobble {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(2.5deg);
+        }
+      }
+
+      @keyframes shake {
+        0% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px) rotate(1deg);
+        }
+        50% {
+          transform: translateX(5px) rotate(-1deg);
+        }
+        75% {
+          transform: translateX(-3px) rotate(0.5deg);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes glowPulse {
+        0% {
+          box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+        50% {
+          box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        100% {
+          box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+      }
+
+      @keyframes drift {
+        0% {
+          transform: translate(0, 0);
+          opacity: 0.05;
+        }
+        100% {
+          transform: translate(50px, 50px);
+          opacity: 0;
+        }
+      }
+
+      @keyframes burst {
+        0% {
+          width: 0;
+          height: 0;
+          opacity: 0.9;
+        }
+        50% {
+          width: 400px;
+          height: 400px;
+          opacity: 0.6;
+        }
+        100% {
+          width: 500px;
+          height: 500px;
+          opacity: 0;
+        }
+      }
+
+      @keyframes burstSparkle {
+        0% {
+          transform: translate(0, 0);
+          opacity: 0.9;
+        }
+        100% {
+          transform: translate(var(--tx), var(--ty));
+          opacity: 0;
+        }
+      }
+
+      @keyframes packEmerge {
+        0% {
+          opacity: 0;
+          transform: scale(0.1);
+        }
+        80% {
+          opacity: 1;
+          transform: scale(1.05);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .pack:hover,
+      .pack:active {
+        animation: shake 0.18s ease, glowPulse 0.18s ease;
+      }
+
+      @media (prefers-reduced-motion) {
+        .pack,
+        .burst-effect,
+        .burst-particle {
+          animation: none !important;
+        }
+        .pack:hover,
+        .pack:active {
+          box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+      }
+
+      @media (max-width: 600px) {
+        .pack-container {
+          width: 240px;
+          height: 320px;
+        }
+
+        .pack {
+          background-size: contain;
+          background-position: center;
+          background-repeat: no-repeat;
+        }
+
+        .glass-card {
+          width: 95%;
+          padding: 16px;
+          max-width: 400px; /* Reduced max-width for better mobile fit */
+        }
+
+        .glass-card h2,
+        .glass-card p {
+          font-size: 14px; /* Smaller font size for mobile */
+          line-height: 1.5;
+        }
+
+        .close-btn {
+          width: 28px;
+          height: 28px;
+        }
+
+        .close-btn svg {
+          width: 18px;
+          height: 18px;
+        }
+
+        .email-input {
+          padding: 10px 12px; /* Reduced padding for mobile */
+          font-size: 14px; /* Smaller font size for mobile */
+          margin: 12px 0; /* Reduced margin for tighter spacing */
+        }
+
+        .join-btn {
+          padding: 12px; /* Slightly reduced padding for mobile */
+          font-size: 14px; /* Smaller font size for mobile */
+          letter-spacing: 0.3px; /* Slightly reduced letter spacing */
+        }
+      }
+
+      @media (max-width: 400px) {
+        .glass-card {
+          padding: 12px; /* Further reduced padding for very small screens */
+        }
+
+        .email-input {
+          padding: 8px 10px;
+          font-size: 13px;
+        }
+
+        .join-btn {
+          padding: 10px;
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="home-1">
+    <div class="ball"></div>
+    <div class="cursor-text"></div>
+
+    <div class="preloader">
+      <dotlottie-player
+        src="https://lottie.host/3d92021a-6dd9-486a-af48-33aa743f6b14/IeQR3BIjpf.json"
+        background="#04000A"
+        speed="1"
+        style="width: 100%; height: 100%"
+        direction="1"
+        mode="normal"
+        loop
+        autoplay
+      >
+      </dotlottie-player>
+      <script
+        src="https://unpkg.com/@dotlottie/player-component@latest/dist/dotlottie-player.mjs"
+        type="module"
+      ></script>
+    </div>
+
+    <!-- Header ======================-->
+    <header
+      class="header-section header-2 ordered-list-header sticky-navbar hover-menu"
+    >
+      <div class="container">
+        <nav class="navbar navbar-expand-xl">
+          <div class="d-flex w-100 justify-content-between align-items-center">
+            <a class="navbar-brand" href="index.html" aria-label="nav-brands">
+              <img
+                src="assets/images/global/logo.png"
+                class="logo-light"
+                width="200px"
+                alt="logo"
+              />
+              <img
+                src="assets/images/global/logo-dark.png"
+                class="logo-dark"
+                alt="logo"
+              />
+            </a>
+
+            <button
+              class="navbar-toggler"
+              type="button"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#navContentmenu"
+              aria-controls="navContentmenu"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+            >
+              <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="d-none d-xl-block">
+              <div class="d-flex gap-40 align-items-center">
+                <!-- <a href="contact-us.php" class="btn btn-gradient d-inline-flex align-items-center gap-2" aria-label="buttons">
+									<img src="assets/images/icons/Screenshot_103.png">
+								Beta Testers</a> -->
+                <a
+                  class="nav-link text-uppercase"
+                  href="#about"
+                  aria-label="nav-links"
+                >
+                  <span class="fw-semibold custom-font-jakarta">About</span>
+                </a>
+                <a
+                  class="nav-link text-uppercase"
+                  href="#faq"
+                  aria-label="nav-links"
+                >
+                  <span class="fw-semibold custom-font-jakarta">F.A.Q.</span>
+                </a>
+                <a
+                  class="nav-link text-uppercase"
+                  href="#contact"
+                  aria-label="nav-links"
+                >
+                  <span class="fw-semibold custom-font-jakarta">Contact</span>
+                </a>
+                <a
+                  class="nav-link text-uppercase"
+                  href="demo.html"
+                  aria-label="nav-links"
+                >
+                  <span class="fw-semibold custom-font-jakarta">Demo</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <!-- Header ======================-->
+
+    <div
+      class="offcanvas offcanvas-top"
+      id="navContentmenu"
+      data-bs-backdrop="static"
+      tabindex="-1"
+    >
+      <div class="offcanvas-header">
+        <a class="navbar-brand" href="index.html" aria-label="nav-brands"
+          ><img src="assets/images/global/logo.png" alt="logo"
+        /></a>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="offcanvas"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="offcanvas-body d-flex justify-content-center">
+        <ul class="navbar-nav custom-navbar-nav mb-2 mb-lg-0">
+          <li class="nav-item">
+            <!-- <a class="nav-link text-uppercase" href="contact-us.php" aria-label="nav-links">							
+							<span class="fw-semibold">Beta Testers</span>
+						</a> -->
+            <a
+              class="nav-link text-uppercase text-center"
+              href="#about"
+              aria-label="nav-links"
+            >
+              <span class="fw-semibold custom-font-jakarta">About</span>
+            </a>
+            <a
+              class="nav-link text-uppercase text-center"
+              href="#contact"
+              aria-label="nav-links"
+            >
+              <span class="fw-semibold custom-font-jakarta">Contact</span>
+            </a>
+            <a
+              class="nav-link text-uppercase text-center"
+              href="#faq"
+              aria-label="nav-links"
+            >
+              <span class="fw-semibold custom-font-jakarta">F.A.Q.</span>
+            </a>
+            <a
+              class="nav-link text-uppercase text-center"
+              href="demo.html"
+              aria-label="nav-links"
+            >
+              <span class="fw-semibold custom-font-jakarta">Demo</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <h1
+      class="text-center mt-100 glowing-text fw-semibold custom-font-jakarta stay-tuned-heading"
+    >
+      <div class="marquee-elements">
+        <div class="scroll-elements">
+          <span class="scroll-items js-elements">
+            <span
+              class="scroll-light-text fs-180 fw-extra-bold text-uppercase d-flex gap-10 mb-0"
+              ><span>STAY</span
+              ><span class="primary-text-shadow me-30 me-lg-50">TUNED</span>
+            </span>
+          </span>
+        </div>
+      </div>
+    </h1>
+
+    <!-- PACK START -->
+    <div class="pack-container">
+      <div class="burst-effect"></div>
+      <div class="pack" tabindex="0">
+        <div class="particles">
+          <div
+            class="particle"
+            style="top: 10%; left: 20%; animation-delay: 0s"
+          ></div>
+          <div
+            class="particle"
+            style="top: 30%; left: 50%; animation-delay: 5s"
+          ></div>
+          <div
+            class="particle"
+            style="top: 60%; left: 70%; animation-delay: 10s"
+          ></div>
+        </div>
+        <div class="burst-particle" style="--tx: 120px; --ty: 60px"></div>
+        <div
+          class="burst-particle"
+          style="--tx: -100px; --ty: -70px; animation-delay: 0.1s"
+        ></div>
+        <div
+          class="burst-particle"
+          style="--tx: 80px; --ty: -100px; animation-delay: 0.2s"
+        ></div>
+        <div
+          class="burst-particle"
+          style="--tx: -120px; --ty: 90px; animation-delay: 0.1s"
+        ></div>
+        <div
+          class="burst-particle"
+          style="--tx: 100px; --ty: -50px; animation-delay: 0.15s"
+        ></div>
+        <div
+          class="burst-particle"
+          style="--tx: -80px; --ty: 70px; animation-delay: 0.2s"
+        ></div>
+      </div>
+    </div>
+    <div class="glass-card">
+      <button class="close-btn" aria-label="Close waitlist form">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M18 6L6 18M6 6l12 12"
+            stroke="#fff"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <h2 style="margin-top: 30px">
+        <strong>Inside</strong> packs you will find tracks, voices, instruments
+        & rare tools.
+      </h2>
+      <p>
+        <strong>Collect</strong> Classic → <strong>Legendary</strong>. More
+        cards, more <strong>remix power</strong>.
+      </p>
+      <p>New themed drops incoming — Join the <strong>waitlist</strong>.</p>
+      <label for="email" class="sr-only">Email Address</label>
+      <input
+        type="email"
+        id="email"
+        class="email-input"
+        placeholder="Enter your email"
+        aria-label="Enter your email to join the waitlist"
+      />
+      <button class="join-btn">Join Waitlist</button>
+    </div>
+    <!-- PACK END -->
+
+    <!-- Slogan Section -->
+    <section id="slogan" class="slogan-section">
+      <h2 class="slogan custom-font-jakarta">Collect. Remix. Drop.</h2>
+      <div class="container">
+        <div class="email-signup-content" style="margin-top: 50px">
+          <!-- <h3 class="signup-title custom-font-jakarta fw-bold">
+            Submit your email to be granted early access
+          </h3> -->
+          <div class="section-header">
+            <h2 class="section-title custom-font-jakarta">
+              Submit your email to be granted early access
+            </h2>
+          </div>
+          <form id="earlyAccessForm2" class="signup-form">
+            <div class="form-group">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+                class="form-control"
+              />
+              <button type="submit" class="submit-btn custom-font-jakarta">
+                Submit
+              </button>
+            </div>
+            <p class="signup-note custom-font-jakarta">
+              <i>Founding Creator Pack</i> — a special reward for our very first
+              remixers
+            </p>
+            <!-- <p class="signup-count custom-font-jakarta">
+              324 early users already registered
+            </p> -->
+          </form>
+          <div id="successMessage1" class="success-message custom-font-jakarta">
+            <p>Awesome, you're in! Stay tuned for launch day details</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Email Signup Section -->
+    <!-- <section class="email-signup-section">
+
+    </section> -->
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title custom-font-jakarta">About</h2>
+          <p class="section-subtitle custom-font-jakarta">
+            Unique Immersive Experience
+          </p>
+        </div>
+        <div class="immersive-experience">
+          <div class="experience-steps">
+            <div class="step">
+              <div class="step_icon">
+                <img src="assets/images/icons/Screenshot_99.png" />
+              </div>
+              <div class="step-content">
+                <h4 class="step-title custom-font-jakarta">Collect</h4>
+                <p class="step-description">
+                  Cards (Artists, Tracks, Instruments, Effects) in rarities from
+                  Common to Legendary
+                </p>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step_icon">
+                <img src="assets/images/icons/Screenshot_100.png" />
+              </div>
+              <div class="step-content">
+                <h4 class="step-title custom-font-jakarta">Remix</h4>
+                <p class="step-description">
+                  Use them to remix in our AI-powered Studio
+                </p>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step_icon">
+                <img src="assets/images/icons/Screenshot_99.png" />
+              </div>
+              <div class="step-content">
+                <h4 class="step-title custom-font-jakarta">Share & Vote</h4>
+                <p class="step-description">
+                  Share your creations & vote on others' in the Radio
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- <div class="partnerships">
+          <h3 class="partnerships-title custom-font-jakarta">
+            Key Partnerships & Traction
+          </h3>
+          <ul class="partnerships-list">
+            <li class="partnership-item">
+              <span class="partnership-icon">✓</span>
+              <span
+                >Joined Ticketmaster, Amazon & Discogs affiliate programs</span
+              >
+            </li>
+            <li class="partnership-item">
+              <span class="partnership-icon">✓</span>
+              <span>In advanced talks with major labels for licensing</span>
+            </li>
+          </ul>
+        </div> -->
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="faq-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title custom-font-jakarta">F.A.Q.</h2>
+          <p class="section-subtitle custom-font-jakarta">
+            Answers to your most common questions
+          </p>
+        </div>
+
+        <div class="faq-container">
+          <div class="faq-item">
+            <button class="faq-question custom-font-jakarta">
+              <span>What's the goal?</span>
+              <svg
+                class="faq-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div class="faq-answer custom-font-jakarta">
+              <p>
+                Collect cards, build your dream band, create tracks, and top the
+                charts.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question custom-font-jakarta">
+              <span>How do I collect cards?</span>
+              <svg
+                class="faq-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div class="faq-answer custom-font-jakarta">
+              <p>
+                Open packs with earned crystals—win daily challenges, climb the
+                charts, and interact with the community.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question custom-font-jakarta">
+              <span>Do I need to know how to compose?</span>
+              <svg
+                class="faq-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div class="faq-answer custom-font-jakarta">
+              <p>
+                No—our Studio is AI-powered for exactly that reason. Advanced
+                users can still fine-tune their remixes.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question custom-font-jakarta">
+              <span>Is it legal?</span>
+              <svg
+                class="faq-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div class="faq-answer custom-font-jakarta">
+              <p>
+                Yes—our AI is trained exclusively on royalty-free data. We only
+                add copyrighted material after formal approval.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question custom-font-jakarta">
+              <span>Is it free?</span>
+              <svg
+                class="faq-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div class="faq-answer custom-font-jakarta">
+              <p>
+                Yes—Mirage is free to download. Optional in-app purchases are
+                available.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question custom-font-jakarta">
+              <span>Which devices?</span>
+              <svg
+                class="faq-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div class="faq-answer custom-font-jakarta">
+              <p>Mirage will launch on both Android and iOS.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question custom-font-jakarta">
+              <span>How do I join the beta ?</span>
+              <svg
+                class="faq-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div class="faq-answer custom-font-jakarta">
+              <p>We'll send you instructions by email when submitted</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const faqItems = document.querySelectorAll(".faq-item");
+
+        faqItems.forEach((item) => {
+          const question = item.querySelector(".faq-question");
+          const answer = item.querySelector(".faq-answer");
+          const icon = item.querySelector(".faq-icon");
+
+          question.addEventListener("click", () => {
+            // Toggle active class on the clicked item
+            const isActive = item.classList.contains("active");
+
+            // Close all other FAQ items
+            faqItems.forEach((otherItem) => {
+              if (otherItem !== item) {
+                otherItem.classList.remove("active");
+                otherItem.querySelector(".faq-answer").style.maxHeight = null;
+                otherItem.querySelector(".faq-icon").style.transform =
+                  "rotate(0deg)";
+              }
+            });
+
+            // Toggle current item
+            if (!isActive) {
+              item.classList.add("active");
+              answer.style.maxHeight = answer.scrollHeight + "px";
+              icon.style.transform = "rotate(180deg)";
+            } else {
+              item.classList.remove("active");
+              answer.style.maxHeight = null;
+              icon.style.transform = "rotate(0deg)";
+            }
+          });
+
+          // Initialize first item as open
+          if (item === faqItems[0]) {
+            item.classList.add("active");
+            answer.style.maxHeight = answer.scrollHeight + "px";
+            icon.style.transform = "rotate(180deg)";
+          }
+        });
+      });
+    </script>
+
+    <!-- Email Signup Section -->
+    <section class="email-signup-section">
+      <div class="container">
+        <div class="email-signup-content">
+          <div class="section-header">
+            <h2 class="section-title custom-font-jakarta">
+              Submit your email to be granted early access
+            </h2>
+          </div>
+          <form id="earlyAccessForm" class="signup-form">
+            <div class="form-group">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+                class="form-control"
+              />
+              <button type="submit" class="submit-btn custom-font-jakarta">
+                Submit
+              </button>
+            </div>
+            <p class="signup-note custom-font-jakarta">
+              <i>Founding Creator Pack</i> — a special reward for our very first
+              remixers
+            </p>
+            <!-- <p class="signup-count custom-font-jakarta">
+              324 early users already registered
+            </p> -->
+          </form>
+          <div id="successMessage" class="success-message custom-font-jakarta">
+            <p>Awesome, you're in! Stay tuned for launch day details</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title custom-font-jakarta">Contact Us</h2>
+          <p class="section-subtitle custom-font-jakarta">
+            Get in touch with us
+          </p>
+        </div>
+        <div class="contact-content">
+          <div class="contact-info">
+            <div class="contact-item">
+              <i class="fa-regular fa-envelope"></i>
+              <a href="mailto:contact@miragemusic.co" class="contact-link">
+                contact@miragemusic.co
+              </a>
+            </div>
+            <!-- <div class="contact-item">
+              <i class="fa-solid fa-phone"></i>
+              <a href="tel:+1234567890" class="contact-link"
+                >+1 (234) 567-890</a
+              >
+            </div> -->
+          </div>
+          <div class="contact-social-links">
+            <a
+              href="contact@miragemusic.co"
+              target="_blank"
+              aria-label="LinkedIn"
+              class="social-icon"
+            >
+              <i class="fa-regular fa-envelope"></i>
+            </a>
+            <a
+              href="https://x.com/MirageMusicApp"
+              target="_blank"
+              aria-label="X"
+              class="social-icon"
+            >
+              <i class="fa-brands fa-x-twitter"></i>
+            </a>
+            <a
+              href="https://www.instagram.com/miragemusicapp"
+              target="_blank"
+              aria-label="Instagram"
+              class="social-icon"
+            >
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a
+              href="https://www.tiktok.com/@miragemusicapp"
+              target="_blank"
+              aria-label="TikTok"
+              class="social-icon"
+            >
+              <i class="fa-brands fa-tiktok"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer ======================-->
+    <footer class="footer-section footer-1 py-lg-50 py-40 mt-auto">
+      <div class="container">
+        <div
+          class="row gy-lg-0 gy-10 justify-content-between align-items-center text-center text-lg-start"
+        >
+          <div class="col-lg-4 order-3 order-lg-1">
+            <p class="mb-0 footer-nav">
+              &copy; 2025
+              <a href="/" class="text-decoration-none" target="_blank">Mirage</a
+              >. All rights Reserved.
+            </p>
+          </div>
+          <div class="col-lg-4 order-1 order-lg-2">
+            <a
+              class="navbar-brand d-flex justify-content-center"
+              href="index.html"
+              aria-label="nav-brands"
+            >
+              <img
+                src="assets/images/global/logo.png"
+                class="logo-light"
+                alt="logo"
+              />
+              <img
+                src="assets/images/global/logo-dark.png"
+                class="logo-dark"
+                alt="logo"
+              />
+            </a>
+          </div>
+          <div class="col-lg-4 order-2 order-lg-3">
+            <ul
+              class="footer-nav list-unstyled d-flex justify-content-center justify-content-lg-end gap-30 mb-0"
+            >
+              <li class="nav-item">
+                <a href="privacy.html" class="nav-link" aria-label="nav-links"
+                  >Privacy Policy</a
+                >
+              </li>
+              <li class="nav-item">
+                <a
+                  href="conditions.html"
+                  class="nav-link"
+                  aria-label="nav-links"
+                  >Terms & Conditions</a
+                >
+              </li>
+              <li class="nav-item"></li>
+            </ul>
+          </div>
+        </div>
+        <!-- row -->
+      </div>
+      <!-- container -->
+    </footer>
+    <!-- Footer ======================-->
+
+    <!-- Scripts/Plugins ======================-->
+
+    <script src="assets/js/jquery-3.7.0.min.js"></script>
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/jquery.magnific-popup.min.js"></script>
+    <script src="assets/js/swiper-bundle.min.js"></script>
+    <!-- text-opacity -->
+    <script src="assets/js/gsap.min.js"></script>
+    <script src="assets/js/scrollTrigger.min.js"></script>
+    <script src="assets/js/text-opacity.js"></script>
+    <!-- text-opacity -->
+
+    <!-- counter-up -->
+    <script src="assets/js/odometer.js"></script>
+    <!-- counter-up -->
+    <script src="assets/js/countdown.js"></script>
+    <script src="assets/js/scroll.js"></script>
+
+    <!-- map -->
+    <script src="assets/js/leaflet.js"></script>
+    <script src="assets/js/leaflet-routing-machine.min.js"></script>
+    <script src="assets/js/leaflet-scripts.js"></script>
+    <!-- map -->
+
+    <script src="assets/js/scripts.js"></script>
+    <script>
+      const packContainer = document.querySelector(".pack-container");
+      const pack = document.querySelector(".pack");
+      const glassCard = document.querySelector(".glass-card");
+      const closeBtn = document.querySelector(".close-btn");
+      const joinBtn = document.querySelector(".join-btn");
+      const emailInput = document.querySelector(".email-input");
+      const burstEffect = document.querySelector(".burst-effect");
+      const burstParticles = document.querySelectorAll(".burst-particle");
+
+      // Function to trigger animation
+      const triggerAnimation = () => {
+        burstEffect.classList.add("active");
+        burstParticles.forEach((particle) => particle.classList.add("active"));
+        pack.classList.add("opening");
+        setTimeout(() => {
+          burstEffect.classList.remove("active");
+          burstParticles.forEach((particle) =>
+            particle.classList.remove("active")
+          );
+          pack.classList.remove("opening");
+          pack.style.opacity = "1";
+          pack.style.transform = "scale(1)";
+        }, 1200);
+      };
+
+      // Use IntersectionObserver to trigger animation when in view
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !window.matchMedia('(prefers-reduced-motion)').matches) {
+            triggerAnimation();
+            observer.unobserve(packContainer);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      // window.addEventListener("load", () => {
+      //   if (!window.matchMedia("(prefers-reduced-motion)").matches) {
+      //     triggerAnimation();
+      //   }
+      // });
+
+      observer.observe(packContainer);
+
+      // Wobble animation every 6 seconds
+      if (!window.matchMedia("(prefers-reduced-motion)").matches) {
+        setInterval(() => {
+          pack.style.animation = "wobble 0.8s ease";
+          setTimeout(() => {
+            pack.style.animation = "";
+          }, 800);
+        }, 6000);
+      }
+
+      // Click to show glass card
+      pack.addEventListener("click", () => {
+        pack.style.opacity = "0";
+        setTimeout(() => {
+          glassCard.classList.add("show");
+          pack.style.opacity = "1";
+          emailInput.focus();
+        }, 300);
+      });
+
+      // Keyboard support for pack
+      pack.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          pack.style.opacity = "0";
+          setTimeout(() => {
+            glassCard.classList.add("show");
+            pack.style.opacity = "1";
+            emailInput.focus();
+          }, 300);
+        }
+      });
+
+      // Close glass card
+      closeBtn.addEventListener("click", () => {
+        glassCard.classList.remove("show");
+        pack.style.animation = "";
+        pack.focus();
+      });
+
+      // Keyboard support for close button
+      closeBtn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          glassCard.classList.remove("show");
+          pack.style.animation = "";
+          pack.focus();
+        }
+      });
+
+      // Form submission
+      joinBtn.addEventListener("click", () => {
+        const email = emailInput.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(email)) {
+          alert("Please enter a valid email address.");
+          return;
+        }
+
+        console.log("Submitting email:", email);
+        alert("Thank you for joining the waitlist!");
+        emailInput.value = "";
+        glassCard.classList.remove("show");
+        pack.focus();
+      });
+
+      // Keyboard support for form submission
+      emailInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          joinBtn.click();
+        }
+      });
+    </script>
+    <!-- Scripts/Plugins ======================-->
+    <script src="assets/js/scroll-animations.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const slogan = document.querySelector(".slogan");
+
+        // Add initial style
+        slogan.style.transition = "transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)";
+        slogan.style.transform = "scaleX(0)"; // Start hidden
+
+        let hasAppeared = false;
+
+        function checkSloganVisibility() {
+          const rect = slogan.getBoundingClientRect();
+          const windowHeight =
+            window.innerHeight || document.documentElement.clientHeight;
+          const threshold = 0.2; // Reduced to 20% of the element needs to be visible
+
+          if (
+            !hasAppeared &&
+            rect.top <= windowHeight * (1 - threshold) &&
+            rect.bottom >= windowHeight * threshold
+          ) {
+            slogan.style.transform = "scaleX(1)";
+            hasAppeared = true;
+          }
+        }
+
+        // Initial check
+        checkSloganVisibility();
+
+        // Check on scroll
+        let lastScroll = 0;
+        const throttleDelay = 100;
+
+        window.addEventListener("scroll", function () {
+          const now = Date.now();
+          if (now - lastScroll > throttleDelay) {
+            lastScroll = now;
+            checkSloganVisibility();
+          }
+        });
+      });
+    </script>
+    <script>
+      window.addEventListener("load", () => {
+        const preloader = document.querySelector(".preloader");
+    
+        if (preloader) {
+          // Smooth fade-out effect
+          preloader.style.opacity = "0";
+    
+          // Remove it after fade-out
+          setTimeout(() => {
+            preloader.style.display = "none";
+          }, 600); // match fade duration
+        }
+      });
+    </script>
+  </body>
+</html>

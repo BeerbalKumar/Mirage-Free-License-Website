@@ -1,0 +1,84 @@
+.demo-section {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  position: relative;
+  overflow: hidden;
+  margin-top: 50px;
+}
+
+.demo-content h2 {
+  font-size: 3rem;
+  font-weight: 800;
+  margin-bottom: 1.5rem;
+}
+
+.demo-content h4 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.demo-content p {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  margin-bottom: 2rem;
+  max-width: 90%;
+}
+
+.mobile-phone-frame {
+  width: 300px;
+  height: 600px;
+  background: #111;
+  border-radius: 40px;
+  position: relative;
+  padding: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border: 10px solid #333;
+}
+
+.phone-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50%;
+  height: 25px;
+  background: #111;
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+  z-index: 2;
+}
+
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 30px;
+  overflow: hidden;
+  background: #000;
+}
+
+.phone-home-button {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 5px;
+  background: #333;
+  border-radius: 5px;
+}
+
+@media (max-width: 991px) {
+  .demo-content {
+    text-align: center;
+  }
+  
+  .demo-content p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .demo-content .d-flex {
+    justify-content: center;
+  }
+}
